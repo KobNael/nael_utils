@@ -187,6 +187,15 @@ Piecewise_linear_function sum_segments(Segment const &segment, Segment const &va
         }
     }
 
+    // vertical segment within the variation: both ends move by the variation at this x
+    // (its slope is undefined, get_y would return nan)
+    if(segment.is_vertical())
+    {
+        double const y_variation = variation.get_y(segment._from._x);
+        return Piecewise_linear_function{{segment._from._x, segment._from._y + y_variation},
+                                        {segment._to._x, segment._to._y + y_variation}};
+    }
+
     Piecewise_linear_function result;
     // first part (if any)
     if(safecomp::lt(segment._from._x, variation._from._x))
