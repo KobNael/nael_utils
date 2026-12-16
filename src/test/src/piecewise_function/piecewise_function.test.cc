@@ -650,6 +650,31 @@ TEST(piecewise_function, add_variation)
     EXPECT_EQ(result, expected);
 }
 
+TEST(piecewise_function, add_sloped_variation_on_vertical_segment)
+{
+    Piecewise_linear_function result;
+    // vertical step on the first dot, variation starting on it (was (0, nan) as first dot)
+    Piecewise_linear_function fn = {{0.0, 10.0}, {0.0, -20.0}, {100.0, -20.0}};
+    Segment variation{{0.0, 0.0}, {50.0, 20.0}};
+    Piecewise_linear_function expected = {{0.0, 10.0}, {0.0, -20.0}, {50.0, 0.0}, {100.0, 0.0}};
+    EXPECT_NO_THROW(result = add_variation(fn, variation));
+    EXPECT_EQ(result, expected);
+
+    // vertical step inside the variation: both ends move by the variation at this x
+    fn = {{0.0, 10.0}, {20.0, 10.0}, {20.0, -20.0}, {100.0, -20.0}};
+    variation = {{10.0, 0.0}, {30.0, 20.0}};
+    expected = {{0.0, 10.0}, {10.0, 10.0}, {20.0, 20.0}, {20.0, -10.0}, {30.0, 0.0}, {100.0, 0.0}};
+    EXPECT_NO_THROW(result = add_variation(fn, variation));
+    EXPECT_EQ(result, expected);
+
+    // vertical step on the last dot, variation ending on it (was (100, nan) as last dot)
+    fn = {{0.0, 10.0}, {100.0, 10.0}, {100.0, 40.0}};
+    variation = {{50.0, 0.0}, {100.0, 20.0}};
+    expected = {{0.0, 10.0}, {50.0, 10.0}, {100.0, 30.0}, {100.0, 60.0}};
+    EXPECT_NO_THROW(result = add_variation(fn, variation));
+    EXPECT_EQ(result, expected);
+}
+
 TEST(piecewise_function, get_lowest_dot)
 {
     Piecewise_linear_function pwf = {{0.0, 100.0}, {10.0, 100.0}, {10.0, 150.0}, {20.0, 220.0}, {80.0, -220.0}, {80.0, 90.0}, {100.0, 180.0}, {100.0, 310.0}};
